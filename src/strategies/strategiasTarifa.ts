@@ -6,6 +6,7 @@ export function strategiasTarifa(
     tipoSelecc:Ref<TipoTarifa>, productoSelecc:Ref<diseñoCompras[]>
 ){
     const estrategias :Record<TipoTarifa, (s:diseñoCompras)=>number>={
+        aunNara:(s)=>0,
        tienda:(s)=>0,
        domicilio:(s)=>{return 15000},
        internacional:(s)=>{return 59000}

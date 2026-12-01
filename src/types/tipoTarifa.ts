@@ -1,1 +1,1 @@
-export type TipoTarifa = 'tienda'|'domicilio'|'internacional'
+export type TipoTarifa = 'tienda'|'domicilio'|'internacional'|'aunNara'

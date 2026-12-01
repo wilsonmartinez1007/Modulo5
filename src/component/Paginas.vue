@@ -4,11 +4,16 @@
     import ListaCitas from './ListaCitas.vue';
     import SeleccionMultiple from './SeleccionMultiple.vue';
     import { useSeleccionMultiple } from '@/composable/useSeleccionMultiple';
-    import { computed, ref} from 'vue';
+    import { computed, ref, type Component} from 'vue';
     import FiltroCitas from './FiltroCitas.vue';
     import { useTema} from '@/composable/useTema';
     import { strategiasTarifa } from '@/strategies/strategiasTarifa';
     import type { TipoTarifa } from "@/types/tipoTarifa"
+    import FormTienda from './formularios/FormTienda.vue';
+    import FormDomi from './formularios/FormDomi.vue';
+    import FormInternacional from './formularios/FormInternacional.vue';
+import FormNada from './formularios/FormNada.vue';
+
     const {cambiarTema, esClaro} = useTema()
     const citasStore = storeCitas()
     const {busqueda,creoCitas, creoCompras} = storeToRefs(citasStore)
@@ -18,13 +23,36 @@
     })
     const {seleccionados,alternar,isSelecc,limpiar,selecTodas} = useSeleccionMultiple(ids)
     
-    const tipoSelecc= ref<TipoTarifa>('tienda')
+    const tipoSelecc= ref<TipoTarifa>('aunNara')
     const porductosFiltro = computed(()=>{
         return creoCompras.value.filter(p=>seleccionados.value.includes(p.id))
     })
-    const total = ref()
+
+    const formularios: Record<TipoTarifa, Component>={
+        aunNara: FormNada,
+        tienda:FormTienda,
+        domicilio: FormDomi,
+        internacional: FormInternacional
+    }
+    const formularoiActu = computed(()=>formularios[tipoSelecc.value])
+
+    
+    const total = strategiasTarifa(tipoSelecc, porductosFiltro)
     function totalclick(){
-        return total.value = strategiasTarifa(tipoSelecc, porductosFiltro)
+        try {
+            if(porductosFiltro.value.length && tipoSelecc.value !=='aunNara'){
+            alert('Compra registrada $' + total.value)
+            limpiar()
+            
+            }else{alert('No haz selecionado un producto o la tarifa ')}
+        } catch (error) {
+            alert('Error o no error? siii error  ')
+
+        
+        } finally{
+            tipoSelecc.value='aunNara'
+        }
+        
         
     }
     
@@ -43,7 +71,7 @@
         
         </label>
     </SeleccionMultiple>-->
-    <div class="columnas" :class="esClaro? 'panelClaro': 'panelOscuro'">
+    <div :class="esClaro? 'panelClaro': 'panelOscuro'">
         <div>
             <div :class="esClaro?'filtroCit':'filtroCitasOsc'">
                 <FiltroCitas
@@ -60,7 +88,7 @@
             @anterior="citasStore.anterior()"
             @siguiente="citasStore.siguiente()"
             /></div>
-        <div>
+        <div class="panelCompras">
             <!--<SeleccionMultiple :ids="ids.value" v-slot="{alternar,limpiar,selecc,seTodas}">
               <div class="columnas">
                 <div  v-for="x in creoCitas" :key="x.id" @click="alternar(x.id)" :class="{activar:selecc(x.id)}" class="tarjetas">
@@ -77,19 +105,14 @@
                 <button @click="seTodas(),botones=!botones" :disabled="!botones" >seleccionar todas</button>
                 <button @click="limpiar(),botones=!botones" :disabled="botones">limpiar selecciones</button>
             </SeleccionMultiple>-->
-             <button @click="selecTodas()" :disabled="seleccionados.length===ids.length" >seleccionar todas</button>
-                <button @click="limpiar()" :disabled="seleccionados.length===0">limpiar selecciones</button>
-                <label for="selec">Tarifa </label>
-                    <select name="tiposelec" id="selec" v-model="tipoSelecc">
-                        <option value="tienda">Recoger en tienda</option>
-                        <option value="domicilio">A domicilio</option>
-                        <option value="internacional">Envio Internacional</option>
-                    </select>
-                    <button @click="totalclick">comprar</button>
+             <h1>________________________________________________________________________</h1>
+             <h1>Tiendaaaaa </h1>       
                 
-                
+            <button @click="selecTodas()" :disabled="seleccionados.length===ids.length" class="botonSleecionar">seleccionar todas</button>
+            <button @click="limpiar()" :disabled="seleccionados.length===0">limpiar selecciones</button>    
             <div class="columnas">
-                <div  v-for="x in creoCompras" :key="x.id" @click="alternar(x.id)" >
+                <div  class="columnaTarjetas">
+                    <div  v-for="x in creoCompras" :key="x.id" @click="alternar(x.id)" >
                    <div :class="[
                     esClaro? 'tarjetas':'tarjetasOscuro' ,
                     isSelecc(x.id)?'activar':'']"><strong>Nombre: {{x.nombre  }} </strong><br>
@@ -99,35 +122,79 @@
                 
                 
                 </div>
-                total: {{ total }}
-              </div>
+                </div>
                 
+                <div class="bloqueDer">
+                    
+                    <label for="selec">Tarifa </label>
+                    <select name="tiposelec" id="selec" v-model="tipoSelecc">
+                        <option value="tienda">Recoger en tienda</option>
+                        <option value="domicilio">A domicilio</option>
+                        <option value="internacional">Envio Internacional</option>
+                    </select>
+                    
+                    <button @click="totalclick">comprar</button>
+                    
+                    <component :is="formularoiActu"/> 
+                </div>
+                    
+                    
+                
+              </div>
+                 
                </div>
         
-        
+    
 </div>
     
 </template>
 <style scoped>
+    .bloqueDer{
+        margin-left: 100px;
+    }
+    .bloqueDer button{
+        margin-left: 200px;
+    }
+    .panelCompras{
+        margin-top: 50px;
+        margin-left: 200px;
+    }
+    .panelCompras h1{color: tomato;}
+    
+
+    .panelCompras button{
+        margin-left:10px;
+        border-radius: 5px;
+        border:none;
+        padding: .3rem;
+        background-color: aquamarine;
+    }
+    .panelCompras button:hover{
+        background-color: rgb(42, 126, 126);
+    }
+    .panelCompras button:disabled{
+        background-color: rgb(233, 227, 227);
+    }
     .panelOscuro{
         background-color: rgb(156, 153, 153);
-        height: 100vh;
+        height: 100%;
         width: 100%;
     }
     .panelClaro{
         background-color: rgb(251, 244, 244);
-        height: 100vh;
+        height: 100%;
+        margin-top: 0px;
         width: 100%;
     }
     
     
     .comprobarClaro{
         background-color: tomato;
-        height: 158px;
+        height: 88px;
         width: 1508px;}
     .comprobarOscuro{
         background-color: rgb(73, 71, 74);
-        height: 158px;
+        height: 88px;
         width: 1508px;}
     .botonTema{
         margin-left: 1335px;
@@ -153,8 +220,11 @@
     }
     
     .columnas{
-        display: grid;
-        grid-template-columns: 2fr auto;
+        display:grid;
+        grid-auto-flow: column;
+        justify-content: start;
+        align-items: start;
+        gap:15px;
     }
     .columnas button{
         margin-top: 2rem;
@@ -174,6 +244,13 @@
         color:rgb(158, 154, 154);
         
     }
+    .columnaTarjetas{
+        margin-top: 50px;
+        margin-bottom: 10px;
+        display: grid;
+        grid-template-columns: repeat(2, auto); /* Exactamente 2 columnas de ancho automático */
+        gap: 15px;   
+    }
    
     
     .tarjetas{
@@ -181,8 +258,7 @@
         grid-template-columns: 2,1fr;
         border-left: .3rem solid rgb(197, 193, 188);
         font-family:sans-serif;
-        padding: .5rem;
-        margin-right: 70px;   
+        padding: .5rem;   
         margin-top: 25px; 
         border-radius: 10px;
         background-color: rgb(175, 227, 227);
@@ -194,8 +270,7 @@
         grid-template-columns: 2,1fr;
         border-left: .3rem solid rgb(255, 252, 252);
         font-family:sans-serif;
-        padding: .5rem;
-        margin-right: 70px;   
+        padding: .5rem;  
         margin-top: 25px; 
         border-radius: 10px;
         background-color: rgb(98, 97, 101);
