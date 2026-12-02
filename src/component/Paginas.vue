@@ -12,7 +12,7 @@
     import FormTienda from './formularios/FormTienda.vue';
     import FormDomi from './formularios/FormDomi.vue';
     import FormInternacional from './formularios/FormInternacional.vue';
-import FormNada from './formularios/FormNada.vue';
+    import FormNada from './formularios/FormNada.vue';
 
     const {cambiarTema, esClaro} = useTema()
     const citasStore = storeCitas()
@@ -88,7 +88,7 @@ import FormNada from './formularios/FormNada.vue';
             @anterior="citasStore.anterior()"
             @siguiente="citasStore.siguiente()"
             /></div>
-        <div class="panelCompras">
+        <div :class="esClaro?'panelCompras':'panelComprasOsc'">
             <!--<SeleccionMultiple :ids="ids.value" v-slot="{alternar,limpiar,selecc,seTodas}">
               <div class="columnas">
                 <div  v-for="x in creoCitas" :key="x.id" @click="alternar(x.id)" :class="{activar:selecc(x.id)}" class="tarjetas">
@@ -156,6 +156,7 @@ import FormNada from './formularios/FormNada.vue';
         margin-left: 200px;
     }
     .panelCompras{
+        overflow-y: auto;
         margin-top: 50px;
         margin-left: 200px;
     }
@@ -175,12 +176,45 @@ import FormNada from './formularios/FormNada.vue';
     .panelCompras button:disabled{
         background-color: rgb(233, 227, 227);
     }
+    
+    .panelComprasOsc{
+        overflow-y: auto;
+        margin-top: 50px;
+        margin-left: 200px;
+    }
+    .panelComprasOsc h1{color: rgb(61, 58, 58);}
+    
+
+    .panelComprasOsc button{
+        margin-left:10px;
+        border-radius: 5px;
+        border:none;
+        padding: .3rem;
+        background-color: rgb(244, 247, 246);
+    }
+    .panelComprasOsc button:hover{
+        background-color: rgb(42, 126, 126);
+    }
+    .panelComprasOsc button:disabled{
+        background-color: rgb(150, 140, 140);
+    }
+    .panelComprasOsc .columnas .bloqueDer button{
+        background-color: rgb(30, 174, 182);
+        border-color: aquamarine;
+    }
+    .panelComprasOsc .columnas .bloqueDer button:hover{
+        background-color: aquamarine;
+    }
     .panelOscuro{
+        display:grid;
+        grid-template-rows: auto minmax(0,1fr);
         background-color: rgb(156, 153, 153);
         height: 100%;
         width: 100%;
     }
     .panelClaro{
+        display:grid;
+        grid-template-rows: auto minmax(0,1fr);
         background-color: rgb(251, 244, 244);
         height: 100%;
         margin-top: 0px;
