@@ -22,6 +22,7 @@ export const storeCitas = defineStore('citas',()=>{
     ])
     
     
+    
     const busqueda = ref('')
     const busquedaDebounced = useDebounce(busqueda,300)
 

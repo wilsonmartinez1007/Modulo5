@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue';
 
-
+    const datosCompra = defineModel('tienda')
     const nombre = ref('')
     const apellido = ref('')
     const completo = computed(()=>{

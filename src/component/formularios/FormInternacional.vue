@@ -7,7 +7,13 @@ import { computed, ref } from 'vue';
     const completo = computed(()=>{
         return nombre.value + apellido.value
     })
-
+    function enviarFormulario(){
+        emit('guardar',{
+        nombreCompleto: completo.value,
+        cedula:null,
+        direccion: direccion.value,}
+    )
+    }
 </script>
 <template>
     <div class="formulario">

@@ -13,6 +13,7 @@
     import FormDomi from './formularios/FormDomi.vue';
     import FormInternacional from './formularios/FormInternacional.vue';
     import FormNada from './formularios/FormNada.vue';
+    import { busFormulario, type Formulario } from '@/bus/bus.ts';
 
     const {cambiarTema, esClaro} = useTema()
     const citasStore = storeCitas()
@@ -35,24 +36,27 @@
         internacional: FormInternacional
     }
     const formularoiActu = computed(()=>formularios[tipoSelecc.value])
-
-    
+    const datosFormularioActivo = ref<Formulario>({nombreCompleto:'',cedula:0, direccion:''})
+    function onGuardarFormulario(datos:Formulario){
+        datosFormularioActivo.value = datos
+    }
     const total = strategiasTarifa(tipoSelecc, porductosFiltro)
     function totalclick(){
-        try {
-            if(porductosFiltro.value.length && tipoSelecc.value !=='aunNara'){
-            alert('Compra registrada $' + total.value)
-            limpiar()
-            
-            }else{alert('No haz selecionado un producto o la tarifa ')}
-        } catch (error) {
-            alert('Error o no error? siii error  ')
-
+        if(!porductosFiltro.value.length && tipoSelecc.value !=='aunNara'){
+            alert('Aun no seleccionas producto o tarifa')
+            return
         
-        } finally{
-            tipoSelecc.value='aunNara'
         }
-        
+        if(!datosFormularioActivo.value){
+            alert('Confirma el formulario')
+        }
+        busFormulario.emit('formulario:guardado', datosFormularioActivo.value)
+        alert(`Compra registrada $${total.value}`)
+        limpiar()
+        tipoSelecc.value ='aunNara'
+    
+    
+    
         
     }
     
@@ -135,7 +139,8 @@
                     
                     <button @click="totalclick">comprar</button>
                     
-                    <component :is="formularoiActu"/> 
+                    <component :is="formularoiActu" @guardar="onGuardarFormulario"/> 
+                    FORMU: {{ datosFormularioActivo.nombreCompleto }}
                 </div>
                     
                     
