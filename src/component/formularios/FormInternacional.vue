@@ -1,28 +1,36 @@
-<script setup>
+<script setup lang="ts">
 import { computed, ref } from 'vue';
+import type { FormularioAction} from '@/types/type';
 
-
+    const emit = defineEmits<{guardarI:[payload:FormularioAction]}>()
     const nombre = ref('')
     const apellido = ref('')
+    const cedula = ref(0)
+    const direccion = ref('')
     const completo = computed(()=>{
         return nombre.value + apellido.value
     })
     function enviarFormulario(){
-        emit('guardar',{
+        emit('guardarI',{
         nombreCompleto: completo.value,
-        cedula:null,
+        cedula:cedula.value,
         direccion: direccion.value,}
     )
     }
 </script>
 <template>
     <div class="formulario">
-        <strong>Nombre</strong>
+        <form @submit.prevent="enviarFormulario">
+        <strong>Nombre</strong><br>
         <input type="text" v-model="nombre" placeholder="De quien lo reclama"><br>
-        <strong>Apellido</strong>
+        <strong>Apellido</strong><br>
         <input type="text" v-model="apellido " placeholder="De quien lo reclama"><br>
-        <strong>Direccion</strong>
-        <input type="text" v-model="apellido " placeholder="y siii">
+        <strong>cedula</strong><br>
+        <input type="number" v-model="cedula " placeholder="ceduuuula"><br>
+        <strong>Direccion</strong><br>
+        <input type="text" v-model="direccion " placeholder="y siii"><br>
+        <button type="submit">Comprar</button>
+        </form>
     </div>
     
 

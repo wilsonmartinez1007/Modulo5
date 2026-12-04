@@ -1,9 +1,10 @@
 import { defineStore } from "pinia";
-import type { diseñoCitas, diseñoCompras } from "@/types/type";
-import { computed, ref } from "vue";
+import type { diseñoCitas, diseñoCompras, FormularioAction } from "@/types/type";
+import { computed, ref, watch } from "vue";
 import { useDebounce } from "@/composable/useDebounce";
 import { usePaginacion } from "@/composable/usePaginacion";
 export const storeCitas = defineStore('citas',()=>{
+    const datosFormularioActivo = ref<FormularioAction[]>([])
     const creoCitas = ref<diseñoCitas[]>([
         {id:1,nombre:'wilson',consulta:'Normal',estado:'Pendiente',fecha:'17/03/2025'},
          {id:2,nombre:'Ana',consulta:'Normal',estado:'Aprobada',fecha:'07/01/2026'},
@@ -32,12 +33,16 @@ export const storeCitas = defineStore('citas',()=>{
         )
     })
     const paginacion = usePaginacion(filtradas,2)
+    function guardarFormulario(arreglo:FormularioAction){
+        datosFormularioActivo.value.push(arreglo)
+    }
     return {
         creoCitas,
         creoCompras,
         busqueda,
         filtradas,
         ...paginacion,
+        guardarFormulario
 
     }
    

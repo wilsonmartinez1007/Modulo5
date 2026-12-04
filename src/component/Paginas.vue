@@ -13,16 +13,16 @@
     import FormDomi from './formularios/FormDomi.vue';
     import FormInternacional from './formularios/FormInternacional.vue';
     import FormNada from './formularios/FormNada.vue';
-    import { busFormulario, type Formulario } from '@/bus/bus.ts';
+    import type { FormularioAction } from '@/types/type.ts';
+    //import { busFormulario, type Formulario } from '@/bus/bus.ts';
 
     const {cambiarTema, esClaro} = useTema()
     const citasStore = storeCitas()
     const {busqueda,creoCitas, creoCompras} = storeToRefs(citasStore)
-    
     const ids = computed(()=>{
         return creoCitas.value.map(c=>c.id)
     })
-    const {seleccionados,alternar,isSelecc,limpiar,selecTodas} = useSeleccionMultiple(ids)
+    const {seleccionados,alternar,isSelecc,limpiar,selecTodas,} = useSeleccionMultiple(ids)
     
     const tipoSelecc= ref<TipoTarifa>('aunNara')
     const porductosFiltro = computed(()=>{
@@ -36,11 +36,13 @@
         internacional: FormInternacional
     }
     const formularoiActu = computed(()=>formularios[tipoSelecc.value])
-    const datosFormularioActivo = ref<Formulario>({nombreCompleto:'',cedula:0, direccion:''})
+    const total = strategiasTarifa(tipoSelecc, porductosFiltro)
+    //mitt
+    /* 
     function onGuardarFormulario(datos:Formulario){
         datosFormularioActivo.value = datos
     }
-    const total = strategiasTarifa(tipoSelecc, porductosFiltro)
+    
     function totalclick(){
         if(!porductosFiltro.value.length && tipoSelecc.value !=='aunNara'){
             alert('Aun no seleccionas producto o tarifa')
@@ -59,7 +61,27 @@
     
         
     }
+        */
+    //onAction
+    function onGuardarFormulario(datos:FormularioAction){
+        citasStore.guardarFormulario(datos)
+        console.log('nombre'+ datos.nombreCompleto)
+        if(!porductosFiltro.value.length && tipoSelecc.value !=='aunNara'){
+            alert('Aun no seleccionas producto o tarifa')
+            return
+        
+        }
+        alert(`Compra registrada $${total.value}`)
+        limpiar()
+        tipoSelecc.value = 'aunNara'
+    }
     
+    
+    citasStore.$onAction(({name,args,after,onError})=>{
+        after((resultado)=>{
+            console.log(`accion ${name} finalizada`,resultado)
+        })
+    })
     </script>
 <template>
     <header :class="esClaro? 'comprobarClaro':'comprobarOscuro'">
@@ -137,10 +159,9 @@
                         <option value="internacional">Envio Internacional</option>
                     </select>
                     
-                    <button @click="totalclick">comprar</button>
                     
-                    <component :is="formularoiActu" @guardar="onGuardarFormulario"/> 
-                    FORMU: {{ datosFormularioActivo.nombreCompleto }}
+                    
+                    <component :is="formularoiActu" @guardarI="onGuardarFormulario"/> 
                 </div>
                     
                     

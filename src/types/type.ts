@@ -15,3 +15,8 @@ export interface diseñoCompras{
 
    
 }
+export interface FormularioAction {
+    nombreCompleto: string,
+    cedula: number,
+    direccion: string
+}
