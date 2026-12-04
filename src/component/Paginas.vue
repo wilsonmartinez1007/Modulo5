@@ -81,7 +81,7 @@
         after((resultado)=>{
             console.log(`accion ${name} finalizada`,resultado)
         })
-    })
+    })//n
     </script>
 <template>
     <header :class="esClaro? 'comprobarClaro':'comprobarOscuro'">
